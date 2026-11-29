@@ -14,7 +14,7 @@ public class Cita {
 
     private int idCita;
     private LocalDateTime fechaHora;
-    private String estado = ESTADO_PENDIENTE;
+    private String estado;
     private Cliente cliente;
     private Barbero barbero;
     private Servicio servicio;
