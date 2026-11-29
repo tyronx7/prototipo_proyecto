@@ -78,7 +78,7 @@ public class Cliente extends Usuario {
         this.telefono = telefono.trim();
     }
 
-    // la misma regla se usa en el constructor y en el setter
+  
     private void validarTelefono(String telefono) {
         validarTextoObligatorio(telefono, "telefono");
     }
