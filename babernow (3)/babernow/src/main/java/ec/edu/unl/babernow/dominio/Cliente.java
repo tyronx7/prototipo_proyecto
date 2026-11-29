@@ -33,8 +33,8 @@ public class Cliente extends Usuario {
         if (!servicio.isActivo()) {
             throw new IllegalArgumentException("El servicio seleccionado no esta activo.");
         }
-        // revisamos si el barbero esta libre a esa hora
-        if (!barbero.estaDisponible(fechaHora)) {
+        // revisamos si el barbero esta libre durante toda la duracion del servicio
+        if (!barbero.estaDisponible(fechaHora, servicio.getDuracionMinutos())) {
             throw new IllegalArgumentException("El barbero ya tiene una cita en ese horario o no esta disponible.");
         }
         Cita nuevaCita = new Cita(this, barbero, servicio, fechaHora);
@@ -78,7 +78,7 @@ public class Cliente extends Usuario {
         this.telefono = telefono.trim();
     }
 
-  
+    // la misma regla se usa en el constructor y en el setter
     private void validarTelefono(String telefono) {
         validarTextoObligatorio(telefono, "telefono");
     }
