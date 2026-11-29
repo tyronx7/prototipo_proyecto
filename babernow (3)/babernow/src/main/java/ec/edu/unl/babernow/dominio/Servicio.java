@@ -8,8 +8,8 @@ public class Servicio {
     private String nombre;
     private double precio;
     private int duracionMinutos;
-    private boolean activo = true;
-
+    private boolean activo;
+    
     public Servicio(int idServicio, String nombre, double precio, int duracionMinutos) {
         if (idServicio <= 0) {
             throw new IllegalArgumentException("El id del servicio debe ser mayor que cero.");
@@ -31,7 +31,7 @@ public class Servicio {
     }
 
     private void validarDuracion(int duracionMinutos) {
-        if (duracionMinutos <= 0 || duracionMinutos < DURACION_MINIMA_MINUTOS) {
+        if ( duracionMinutos < DURACION_MINIMA_MINUTOS) {
             throw new IllegalArgumentException("La duracion debe ser de al menos " + DURACION_MINIMA_MINUTOS + " minutos.");
         }
     }
@@ -53,6 +53,10 @@ public class Servicio {
         return true;
     }
 
+    public void activar() {
+    this.activo = true;
+    }
+    
     public void desactivar() {
         this.activo = false;
     }
