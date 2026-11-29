@@ -2,24 +2,33 @@ package ec.edu.unl.babernow.dominio;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Cliente extends Usuario {
 
     private String telefono;
-    private List<Cita> citas;
+    // final: la lista no se reemplaza, solo se le agregan citas
+    private final List<Cita> citas;
 
     public Cliente(int id, String nombre, String correo, String contrasena, String telefono) {
         // llamamos al constructor de la clase padre Usuario
         super(id, nombre, correo, contrasena, ROL_CLIENTE);
-        validarTextoObligatorio(telefono, "telefono");
-        this.telefono = telefono;
+        validarTelefono(telefono);
+        this.telefono = telefono.trim();
         this.citas = new ArrayList<>();
     }
 
     public Cita reservarCita(Barbero barbero, Servicio servicio, LocalDateTime fechaHora) {
-        if (barbero == null || servicio == null || fechaHora == null) {
-            throw new IllegalArgumentException("Debe indicar barbero, servicio y fecha/hora.");
+        // cada dato se valida por separado para dar un mensaje claro
+        if (barbero == null) {
+            throw new IllegalArgumentException("Debe seleccionar un barbero valido.");
+        }
+        if (servicio == null) {
+            throw new IllegalArgumentException("Debe seleccionar un servicio valido.");
+        }
+        if (fechaHora == null) {
+            throw new IllegalArgumentException("Debe indicar la fecha y hora de la cita.");
         }
         if (!servicio.isActivo()) {
             throw new IllegalArgumentException("El servicio seleccionado no esta activo.");
@@ -30,19 +39,23 @@ public class Cliente extends Usuario {
         }
         Cita nuevaCita = new Cita(this, barbero, servicio, fechaHora);
         nuevaCita.confirmar();
-        this.citas.add(nuevaCita);
+        citas.add(nuevaCita);
         barbero.agregarCita(nuevaCita);
         return nuevaCita;
     }
 
     public List<Cita> consultarCitas() {
-        return this.citas;
+        // devolvemos una vista de solo lectura para proteger la lista interna
+        return Collections.unmodifiableList(citas);
     }
 
     public boolean cancelarCita(int idCita) {
-        for (int i = 0; i < citas.size(); i++) {
-            Cita cita = citas.get(i);
+        for (Cita cita : citas) {
             if (cita.getIdCita() == idCita) {
+                // si ya estaba cancelada no se vuelve a cancelar
+                if (Cita.ESTADO_CANCELADA.equals(cita.getEstado())) {
+                    return false;
+                }
                 cita.cancelar();
                 return true;
             }
@@ -61,7 +74,12 @@ public class Cliente extends Usuario {
     }
 
     public void setTelefono(String telefono) {
+        validarTelefono(telefono);
+        this.telefono = telefono.trim();
+    }
+
+    // la misma regla se usa en el constructor y en el setter
+    private void validarTelefono(String telefono) {
         validarTextoObligatorio(telefono, "telefono");
-        this.telefono = telefono;
     }
 }
